@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varkensstal: voedersysteem</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f3f4f1; color: #222; }
+  main { max-width: 1460px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { margin: 0 0 18px; color: #555; max-width: 70ch; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  figure { margin: 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13px; color: #555; margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 800px) { .row { grid-template-columns: 1fr; } }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+  .legend li { display: flex; align-items: center; gap: 10px; }
+  .sw { width: 26px; height: 14px; border-radius: 3px; flex: none; border: 1px solid rgba(0,0,0,.15); }
+  .sw.line { height: 4px; border: 0; }
+  .sw.dot { width: 16px; height: 16px; border-radius: 50%; }
+  ol.flow { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+  ol.flow li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Varkensstal: overzicht van het voedersysteem</h1>
+  <p class="lead">Bovenaanzicht. Acht compartimenten langs een centrale middengang. De voederketting loopt als een gesloten kringloop door de gang, wordt gevuld vanuit twaalf silo's buiten de stal, en lost per compartiment in een weegsilo. Een verdeelvijzel brengt het voeder van daar naar de voederbakken van de zes kotjes.</p>
+
+  <div class="card">
+    <figure>
+      <svg viewBox="0 0 1400 760" role="img" aria-label="Bovenaanzicht van de stal: twaalf silo's buiten de stal vullen via vijzels de voederketting in de centrale middengang; de ketting lost in elk van de acht compartimenten in een weegsilo op loadcellen, waarna een verdeelvijzel de zes voederbakken van het compartiment vult.">
+        <defs>
+          <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0a100"/></marker>
+        </defs>
+        <rect x="360" y="70" width="1000" height="600" fill="#fff" stroke="#222" stroke-width="5"/>
+<line x1="360" y1="320" x2="1360" y2="320" stroke="#222" stroke-width="4"/>
+<line x1="360" y1="420" x2="1360" y2="420" stroke="#222" stroke-width="4"/>
+<line x1="610.0" y1="70" x2="610.0" y2="320" stroke="#222" stroke-width="3"/>
+<line x1="610.0" y1="420" x2="610.0" y2="670" stroke="#222" stroke-width="3"/>
+<line x1="860.0" y1="70" x2="860.0" y2="320" stroke="#222" stroke-width="3"/>
+<line x1="860.0" y1="420" x2="860.0" y2="670" stroke="#222" stroke-width="3"/>
+<line x1="1110.0" y1="70" x2="1110.0" y2="320" stroke="#222" stroke-width="3"/>
+<line x1="1110.0" y1="420" x2="1110.0" y2="670" stroke="#222" stroke-width="3"/>
+<line x1="470.0" y1="70" x2="470.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="70" x2="500.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="360.0" y1="153.3" x2="470.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="153.3" x2="610.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="360.0" y1="236.7" x2="470.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="236.7" x2="610.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="485.0" y1="355" x2="485.0" y2="337.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="485.0" cy="337.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="473.0" y="346.5" width="6" height="4" fill="#222"/>
+<rect x="491.0" y="346.5" width="6" height="4" fill="#222"/>
+<line x1="485.0" y1="325.5" x2="485.0" y2="82" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="454.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="111.7" x2="466.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="111.7" x2="504.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="454.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="195.0" x2="466.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="195.0" x2="504.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="454.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="278.3" x2="466.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="278.3" x2="504.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="368.0" y="84" font-size="10" fill="#666">Compartiment</text>
+<text x="368.0" y="100" font-size="15" font-weight="700" fill="#222">1</text>
+<line x1="470.0" y1="420" x2="470.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="420" x2="500.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="360.0" y1="503.3" x2="470.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="503.3" x2="610.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="360.0" y1="586.7" x2="470.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="500.0" y1="586.7" x2="610.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="485.0" y1="385" x2="485.0" y2="402.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="485.0" cy="402.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="473.0" y="389.5" width="6" height="4" fill="#222"/>
+<rect x="491.0" y="389.5" width="6" height="4" fill="#222"/>
+<line x1="485.0" y1="414.5" x2="485.0" y2="658" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="454.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="461.7" x2="466.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="461.7" x2="504.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="454.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="545.0" x2="466.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="545.0" x2="504.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="454.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="628.3" x2="466.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="504.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="485.0" y1="628.3" x2="504.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="368.0" y="648" font-size="10" fill="#666">Compartiment</text>
+<text x="368.0" y="664" font-size="15" font-weight="700" fill="#222">5</text>
+<line x1="720.0" y1="70" x2="720.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="70" x2="750.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="610.0" y1="153.3" x2="720.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="153.3" x2="860.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="610.0" y1="236.7" x2="720.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="236.7" x2="860.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="735.0" y1="355" x2="735.0" y2="337.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="735.0" cy="337.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="723.0" y="346.5" width="6" height="4" fill="#222"/>
+<rect x="741.0" y="346.5" width="6" height="4" fill="#222"/>
+<line x1="735.0" y1="325.5" x2="735.0" y2="82" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="704.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="111.7" x2="716.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="111.7" x2="754.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="704.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="195.0" x2="716.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="195.0" x2="754.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="704.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="278.3" x2="716.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="278.3" x2="754.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="618.0" y="84" font-size="10" fill="#666">Compartiment</text>
+<text x="618.0" y="100" font-size="15" font-weight="700" fill="#222">2</text>
+<line x1="720.0" y1="420" x2="720.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="420" x2="750.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="610.0" y1="503.3" x2="720.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="503.3" x2="860.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="610.0" y1="586.7" x2="720.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="750.0" y1="586.7" x2="860.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="735.0" y1="385" x2="735.0" y2="402.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="735.0" cy="402.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="723.0" y="389.5" width="6" height="4" fill="#222"/>
+<rect x="741.0" y="389.5" width="6" height="4" fill="#222"/>
+<line x1="735.0" y1="414.5" x2="735.0" y2="658" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="704.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="461.7" x2="716.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="461.7" x2="754.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="704.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="545.0" x2="716.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="545.0" x2="754.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="704.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="628.3" x2="716.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="754.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="735.0" y1="628.3" x2="754.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="618.0" y="648" font-size="10" fill="#666">Compartiment</text>
+<text x="618.0" y="664" font-size="15" font-weight="700" fill="#222">6</text>
+<line x1="970.0" y1="70" x2="970.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="70" x2="1000.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="860.0" y1="153.3" x2="970.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="153.3" x2="1110.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="860.0" y1="236.7" x2="970.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="236.7" x2="1110.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="985.0" y1="355" x2="985.0" y2="337.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="985.0" cy="337.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="973.0" y="346.5" width="6" height="4" fill="#222"/>
+<rect x="991.0" y="346.5" width="6" height="4" fill="#222"/>
+<line x1="985.0" y1="325.5" x2="985.0" y2="82" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="954.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="111.7" x2="966.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="111.7" x2="1004.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="954.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="195.0" x2="966.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="195.0" x2="1004.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="954.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="278.3" x2="966.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="278.3" x2="1004.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="868.0" y="84" font-size="10" fill="#666">Compartiment</text>
+<text x="868.0" y="100" font-size="15" font-weight="700" fill="#222">3</text>
+<line x1="970.0" y1="420" x2="970.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="420" x2="1000.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="860.0" y1="503.3" x2="970.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="503.3" x2="1110.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="860.0" y1="586.7" x2="970.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1000.0" y1="586.7" x2="1110.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="985.0" y1="385" x2="985.0" y2="402.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="985.0" cy="402.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="973.0" y="389.5" width="6" height="4" fill="#222"/>
+<rect x="991.0" y="389.5" width="6" height="4" fill="#222"/>
+<line x1="985.0" y1="414.5" x2="985.0" y2="658" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="954.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="461.7" x2="966.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="461.7" x2="1004.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="954.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="545.0" x2="966.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="545.0" x2="1004.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="954.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="628.3" x2="966.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1004.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="985.0" y1="628.3" x2="1004.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="868.0" y="648" font-size="10" fill="#666">Compartiment</text>
+<text x="868.0" y="664" font-size="15" font-weight="700" fill="#222">7</text>
+<line x1="1220.0" y1="70" x2="1220.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="70" x2="1250.0" y2="320" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1110.0" y1="153.3" x2="1220.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="153.3" x2="1360.0" y2="153.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1110.0" y1="236.7" x2="1220.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="236.7" x2="1360.0" y2="236.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1235.0" y1="355" x2="1235.0" y2="337.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="1235.0" cy="337.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="1223.0" y="346.5" width="6" height="4" fill="#222"/>
+<rect x="1241.0" y="346.5" width="6" height="4" fill="#222"/>
+<line x1="1235.0" y1="325.5" x2="1235.0" y2="82" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="1204.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="111.7" x2="1216.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="80.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="111.7" x2="1254.0" y2="111.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1204.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="195.0" x2="1216.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="163.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="195.0" x2="1254.0" y2="195.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1204.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="278.3" x2="1216.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="246.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="278.3" x2="1254.0" y2="278.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="1118.0" y="84" font-size="10" fill="#666">Compartiment</text>
+<text x="1118.0" y="100" font-size="15" font-weight="700" fill="#222">4</text>
+<line x1="1220.0" y1="420" x2="1220.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="420" x2="1250.0" y2="670" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1110.0" y1="503.3" x2="1220.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="503.3" x2="1360.0" y2="503.3" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1110.0" y1="586.7" x2="1220.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1250.0" y1="586.7" x2="1360.0" y2="586.7" stroke="#9a9a9a" stroke-width="1.5"/>
+<line x1="1235.0" y1="385" x2="1235.0" y2="402.5" stroke="#d7263d" stroke-width="3"/>
+<circle cx="1235.0" cy="402.5" r="12" fill="#1f9d4c" stroke="#0f6a30" stroke-width="1.5"/>
+<rect x="1223.0" y="389.5" width="6" height="4" fill="#222"/>
+<rect x="1241.0" y="389.5" width="6" height="4" fill="#222"/>
+<line x1="1235.0" y1="414.5" x2="1235.0" y2="658" stroke="#8e44ad" stroke-width="3" marker-end="url(#arrow-purple)"/>
+<rect x="1204.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="461.7" x2="1216.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="430.0" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="461.7" x2="1254.0" y2="461.7" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1204.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="545.0" x2="1216.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="513.3" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="545.0" x2="1254.0" y2="545.0" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1204.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="628.3" x2="1216.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<rect x="1254.0" y="596.7" width="12" height="63.3" rx="5" fill="#f28cb8" stroke="#d86a9a" stroke-width="1"/>
+<line x1="1235.0" y1="628.3" x2="1254.0" y2="628.3" stroke="#8e44ad" stroke-width="2"/>
+<text x="1118.0" y="648" font-size="10" fill="#666">Compartiment</text>
+<text x="1118.0" y="664" font-size="15" font-weight="700" fill="#222">8</text>
+<rect x="50" y="355" width="1260" height="30" rx="15" fill="none" stroke="#d7263d" stroke-width="3.5"/>
+<polygon points="700,350 710,355 700,360" fill="#d7263d"/>
+<polygon points="710,380 700,385 710,390" fill="#d7263d"/>
+<polygon points="1100,350 1110,355 1100,360" fill="#d7263d"/>
+<polygon points="1110,380 1100,385 1110,390" fill="#d7263d"/>
+<rect x="1304" y="343" width="34" height="54" rx="4" fill="#fde3e7" stroke="#d7263d" stroke-width="2"/>
+<text x="1321" y="413" font-size="10" text-anchor="middle" fill="#d7263d">aandrijving</text>
+<text x="860.0" y="412" font-size="12" fill="#222" text-anchor="middle">centrale middengang</text>
+<text x="860.0" y="334" font-size="12" fill="#d7263d" text-anchor="middle" font-weight="600">voederketting (gesloten kringloop)</text>
+<rect x="30" y="200" width="315" height="360" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="187" y="222" font-size="13" font-weight="600" fill="#222" text-anchor="middle">buiten de stal: 12 voedersilo's</text>
+<circle cx="72" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="72" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">1</text>
+<line x1="72" y1="296" x2="72" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="122" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="122" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">2</text>
+<line x1="122" y1="296" x2="122" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="172" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="172" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">3</text>
+<line x1="172" y1="296" x2="172" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="222" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="222" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">4</text>
+<line x1="222" y1="296" x2="222" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="272" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="272" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">5</text>
+<line x1="272" y1="296" x2="272" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="322" cy="275" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="322" y="280" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">6</text>
+<line x1="322" y1="296" x2="322" y2="349" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="72" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="72" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">7</text>
+<line x1="72" y1="464" x2="72" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="122" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="122" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">8</text>
+<line x1="122" y1="464" x2="122" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="172" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="172" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">9</text>
+<line x1="172" y1="464" x2="172" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="222" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="222" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">10</text>
+<line x1="222" y1="464" x2="222" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="272" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="272" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">11</text>
+<line x1="272" y1="464" x2="272" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<circle cx="322" cy="485" r="21" fill="#e4f2fc" stroke="#1b8fd6" stroke-width="3"/>
+<text x="322" y="490" font-size="13" font-weight="600" fill="#1b8fd6" text-anchor="middle">12</text>
+<line x1="322" y1="464" x2="322" y2="391" stroke="#e0a100" stroke-width="3" marker-end="url(#arrow-amber)"/>
+<text x="187" y="538" font-size="11" fill="#9a6f00" text-anchor="middle">gele lijnen: vijzel (slak) van elke silo naar de ketting</text>
+<text x="1235.0" y="692" font-size="12" fill="#555" text-anchor="middle">per compartiment: 6 kotjes rond een klein middengangetje</text>
+      </svg>
+      <figcaption>Dikke zwarte lijnen: buitenmuur, middengang en compartimentwanden. Grijze lijnen: de kotjes en het kleine middengangetje per compartiment. Rood: de voederketting met per compartiment een uitloop. Groen: weegsilo op loadcellen. Paars: verdeelvijzel. Roze: voederbakken.</figcaption>
+    </figure>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h2>Detail: weegsilo per compartiment</h2>
+      <figure>
+        
+<svg viewBox="0 0 420 300" role="img" aria-label="Detail van de weegsilo in een compartiment: de voederketting lost in een silo die op twee loadcellen staat, en onderaan brengt een verdeelvijzel het voeder naar de voederbakken.">
+  <defs>
+    <marker id="arrow-purple-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker>
+    <marker id="arrow-red-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d7263d"/></marker>
+  </defs>
+  <!-- chain pipe above -->
+  <line x1="20" y1="40" x2="400" y2="40" stroke="#d7263d" stroke-width="6"/>
+  <text x="30" y="30" font-size="12" fill="#d7263d" font-weight="600">voederketting in de middengang</text>
+  <line x1="180" y1="43" x2="180" y2="78" stroke="#d7263d" stroke-width="3" marker-end="url(#arrow-red-2)"/>
+  <text x="194" y="64" font-size="11" fill="#d7263d">uitloop</text>
+  <!-- frame legs -->
+  <line x1="110" y1="90" x2="100" y2="240" stroke="#1f9d4c" stroke-width="3"/>
+  <line x1="250" y1="90" x2="260" y2="240" stroke="#1f9d4c" stroke-width="3"/>
+  <!-- load cells -->
+  <rect x="92" y="240" width="18" height="14" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <rect x="250" y="240" width="18" height="14" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <line x1="92" y1="254" x2="268" y2="254" stroke="#222" stroke-width="1.5"/>
+  <text x="180" y="272" font-size="11" fill="#222" text-anchor="middle">loadcellen (weging per compartiment)</text>
+  <!-- silo body: cylinder + cone -->
+  <path d="M120 85 H240 V150 L190 205 H170 L120 150 Z" fill="#e3f5ea" stroke="#1f9d4c" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="180" cy="85" rx="60" ry="8" fill="#c9ecd6" stroke="#1f9d4c" stroke-width="3"/>
+  <text x="180" y="130" font-size="12" fill="#0f6a30" text-anchor="middle" font-weight="600">weegsilo</text>
+  <!-- distribution auger -->
+  <rect x="170" y="205" width="20" height="12" fill="#8e44ad"/>
+  <line x1="180" y1="217" x2="180" y2="228" stroke="#8e44ad" stroke-width="4"/>
+  <line x1="40" y1="228" x2="400" y2="228" stroke="#8e44ad" stroke-width="4" marker-end="url(#arrow-purple-2)"/>
+  <text x="280" y="212" font-size="11" fill="#8e44ad">verdeelvijzel</text>
+  <text x="280" y="223" font-size="11" fill="#8e44ad">naar de kotjes</text>
+  <text x="20" y="214" font-size="10" fill="#d86a9a">voederbak</text>
+  <!-- troughs at the end -->
+  <rect x="26" y="222" width="12" height="12" rx="4" fill="#f28cb8" stroke="#d86a9a"/>
+</svg>
+        <figcaption>Zijaanzicht. De ketting lost bovenaan in de weegsilo. De silo staat op twee loadcellen, zodat de hoeveelheid voeder per compartiment gewogen wordt. Onderaan neemt de verdeelvijzel het voeder mee naar de kotjes.</figcaption>
+      </figure>
+    </div>
+    <div class="card">
+      <h2>Legende en voederweg</h2>
+      <ul class="legend">
+        <li><span class="sw" style="background:#fff;border:3px solid #222"></span>Buitenmuur, middengang en 8 compartimenten</li>
+        <li><span class="sw" style="background:#fff;border:2px solid #9a9a9a"></span>Kotjes (6 per compartiment) en klein middengangetje</li>
+        <li><span class="sw dot" style="background:#e4f2fc;border:3px solid #1b8fd6"></span>Voedersilo's (12 stuks, buiten de stal)</li>
+        <li><span class="sw line" style="background:#e0a100"></span>Vijzel (slak) van elke silo naar de ketting</li>
+        <li><span class="sw line" style="background:#d7263d"></span>Voederketting in de middengang, gesloten kringloop, met uitloop per compartiment</li>
+        <li><span class="sw dot" style="background:#1f9d4c"></span>Weegsilo op loadcellen (1 per compartiment)</li>
+        <li><span class="sw line" style="background:#8e44ad"></span>Verdeelvijzel van de weegsilo naar de kotjes</li>
+        <li><span class="sw" style="background:#f28cb8;border-color:#d86a9a"></span>Voederbakken van de varkens</li>
+      </ul>
+      <h2 style="margin-top:16px">Van silo tot voederbak</h2>
+      <ol class="flow">
+        <li>Een silo buiten de stal levert voeder via zijn eigen vijzel aan de ketting.</li>
+        <li>De ketting sleept het voeder door de centrale middengang.</li>
+        <li>Aan het gekozen compartiment opent de uitloop en valt het voeder in de weegsilo.</li>
+        <li>De loadcellen meten de afgegeven hoeveelheid per compartiment.</li>
+        <li>De verdeelvijzel brengt het voeder door het kleine middengangetje naar de voederbakken van de zes kotjes.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+</body>
+</html>
