@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varkensstal: simulatie voedersysteem</title>
+<style>
+  :root { color-scheme: light;
+    --red:#d7263d; --blue:#1b8fd6; --green:#1f9d4c; --purple:#8e44ad; --pink:#f28cb8; --black:#222; --grey:#9a9a9a;
+    --text:#191919; --text2:#666; --surface:#fff; --line:#e3e3e3;
+    --f-biggen:#257de0; --f-start:#f47230; --f-groei:#00b894; --f-afmest:#f2a600;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#f3f4f1; color:var(--text); font-size:14px; }
+  main { max-width:1480px; margin:0 auto; padding:18px 20px 48px; }
+  h1 { font-size:22px; margin:0 0 2px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .lead { margin:0 0 14px; color:var(--text2); max-width:90ch; }
+  .card { background:var(--surface); border:1px solid #ddd; border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-bottom:12px; }
+  .toolbar .clock { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; min-width:170px; }
+  .toolbar .clock small { font-size:12px; font-weight:400; color:var(--text2); display:block; }
+  .seg { display:inline-flex; border:1px solid #ccc; border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; cursor:pointer; font:inherit; }
+  .seg button + button { border-left:1px solid #ccc; }
+  .seg button.on { background:#222; color:#fff; }
+  button.btn { border:1px solid #bbb; background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.btn:hover { background:#f2f2f2; }
+  button.btn.primary { background:#1f9d4c; border-color:#1f9d4c; color:#fff; }
+  button.btn.primary:hover { background:#17823d; }
+  .status { display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:13px; }
+  .status .pill { padding:3px 10px; border-radius:999px; background:#eee; font-weight:600; }
+  .status .pill.busy { background:#fde3e7; color:#9b1c2c; }
+  .status .pill.idle { background:#e3f5ea; color:#0f6a30; }
+  figure { margin:0; }
+  figure svg { width:100%; height:auto; display:block; }
+  figcaption { font-size:12px; color:var(--text2); margin-top:8px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .grid .wide { grid-column:1 / -1; }
+  @media (max-width: 900px) { .grid { grid-template-columns:1fr; } }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:middle; white-space:nowrap; }
+  th { font-weight:600; color:var(--text2); font-size:12px; }
+  td.num, th.num { text-align:right; }
+  .bar { position:relative; height:9px; background:#eee; border-radius:4px; min-width:70px; overflow:hidden; }
+  .bar > i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:#999; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  select, input[type=number] { font:inherit; font-size:13px; padding:3px 6px; border:1px solid #ccc; border-radius:6px; background:#fff; }
+  input[type=number] { width:80px; }
+  .log { max-height:300px; overflow:auto; font-size:12.5px; line-height:1.5; font-variant-numeric:tabular-nums; }
+  .log div { padding:2px 0; border-bottom:1px solid #f0f0f0; }
+  .log .t { color:var(--text2); margin-right:8px; }
+  .log .alarm { color:#9b1c2c; font-weight:600; }
+  .log .ok { color:#0f6a30; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+  .kpi { background:#f7f7f5; border-radius:10px; padding:10px 12px; }
+  .kpi .v { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .kpi .l { font-size:12px; color:var(--text2); }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; margin:6px 0 10px; }
+  .legend span { display:inline-flex; align-items:center; }
+  .tip { position:fixed; pointer-events:none; background:#222; color:#fff; font-size:12px; padding:5px 8px; border-radius:6px; display:none; z-index:10; white-space:nowrap; }
+  .muted { color:var(--text2); font-size:12.5px; }
+  .comp-sel { cursor:pointer; }
+  .comp-sel:hover { fill:#f6f6f6; }
+  .flow-run { stroke-dasharray:6 6; animation:dash 0.8s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset:-12; } }
+  .hint { font-size:12.5px; color:var(--text2); margin-top:6px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width: 700px) { .two { grid-template-columns:1fr; } }
+  .alarmbox { background:#fde3e7; color:#9b1c2c; border-radius:8px; padding:6px 10px; font-size:13px; margin-bottom:8px; display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Varkensstal: simulatie van het voedersysteem</h1>
+  <p class="lead">Twaalf silo's met verschillende voedersoorten, één voederketting door de middengang, per compartiment een weegsilo op loadcellen en een verdeelvijzel in gesloten lus. Elk kotje heeft een klep op zijn voederbak. Door de kleppen één voor één te openen en de rest via de lus terug te laten keren in de weegsilo, weet de sturing per kotje exact hoeveel voeder er afgeleverd is. De varkens eten uit de bakken; de bakken vragen zelf voeder aan als ze leeg raken.</p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="clock"><span id="clock">Dag 1 · 06:00</span><small>gesimuleerde tijd</small></div>
+      <div class="seg" id="speed">
+        <button data-s="0">Pauze</button>
+        <button data-s="1">1×</button>
+        <button data-s="5">5×</button>
+        <button data-s="20" class="on">20×</button>
+        <button data-s="100">100×</button>
+        <button data-s="400">400×</button>
+      </div>
+      <button class="btn" id="reset">Opnieuw beginnen</button>
+      <div class="status">
+        <span class="pill idle" id="ctrl-state">Ketting stil</span>
+        <span id="ctrl-detail" class="muted">wacht op een vraag van een voederbak</span>
+      </div>
+    </div>
+    <div class="alarmbox" id="alarm"></div>
+    <figure>
+      <svg id="plan" viewBox="0 0 1400 760" role="img" aria-label="Geanimeerd bovenaanzicht van de stal: silo's, voederketting, weegsilo's, verdeelvijzels in lus, kleppen en voederbakken."></svg>
+      <figcaption>Klik op een compartiment om de kotjes te bekijken. Bolletjes op de ketting en in de lus zijn voeder, gekleurd per voedersoort. Groen vierkantje = open klep. De vulhoogte in de voederbakken en in de weegsilo volgt de simulatie.</figcaption>
+    </figure>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Sturing</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="k-scale">0,0 kg</div><div class="l" id="k-scale-l">weegsilo (geen compartiment actief)</div></div>
+        <div class="kpi"><div class="v" id="k-rounds">0</div><div class="l">voederbeurten vandaag</div></div>
+        <div class="kpi"><div class="v" id="k-today">0 kg</div><div class="l">afgeleverd vandaag (hele stal)</div></div>
+        <div class="kpi"><div class="v" id="k-queue">0</div><div class="l">compartimenten in wachtrij</div></div>
+      </div>
+      <table id="round-table">
+        <thead><tr><th>Stap</th><th>Toestand</th></tr></thead>
+        <tbody>
+          <tr><td>Voederbeurt</td><td id="r-round">—</td></tr>
+          <tr><td>Silo en voedersoort</td><td id="r-silo">—</td></tr>
+          <tr><td>Ketting</td><td id="r-chain">—</td></tr>
+          <tr><td>Weegsilo</td><td id="r-weigh">—</td></tr>
+          <tr><td>Verdeelvijzel en klep</td><td id="r-loop">—</td></tr>
+          <tr><td>Wachtrij</td><td id="r-queue">—</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Volgorde per beurt: silo kiezen op voedersoort → ketting vullen tot de gevraagde hoeveelheid → ketting leegdraaien in de weegsilo → gewicht registreren → per kotje: klep open, vijzel doseert tot het gewicht met de gevraagde hoeveelheid gedaald is, klep dicht, lus leegdraaien terug in de weegsilo, gewicht registreren → volgend kotje.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="comp-title">Compartiment 1</h2>
+      <div class="toolbar" style="margin-bottom:8px">
+        <label>Voedersoort <select id="comp-feed"></select></label>
+        <button class="btn primary" id="comp-feed-now">Nu voederen (alle bakken bijvullen)</button>
+      </div>
+      <table id="pen-table">
+        <thead><tr><th>Kot</th><th class="num">Varkens</th><th class="num">Gem. gewicht</th><th>Voederbak</th><th class="num">Vandaag geleverd</th><th class="num">Vandaag gegeten</th><th class="num">Per varken/dag</th><th class="num">Totaal geleverd</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint" id="comp-hint"></p>
+    </div>
+
+    <div class="card">
+      <h2>Silo's buiten de stal</h2>
+      <table id="silo-table">
+        <thead><tr><th>Silo</th><th>Voedersoort</th><th>Inhoud</th><th class="num">kg</th><th class="num">Verbruikt</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">Pas de voedersoort van een silo aan of vul hem bij. De sturing kiest altijd de silo met de juiste voedersoort die het minst gevuld is, zodat silo's leeggemaakt worden voor er een nieuwe aangesproken wordt. Is er geen silo met de juiste soort, dan volgt een alarm.</p>
+    </div>
+
+    <div class="card">
+      <h2>Compartimenten vandaag</h2>
+      <table id="comp-table">
+        <thead><tr><th>Comp.</th><th>Voedersoort</th><th class="num">Varkens</th><th class="num">Gem. gewicht</th><th class="num">Geleverd vandaag</th><th class="num">Gegeten vandaag</th><th class="num">Per varken</th><th class="num">Beurten</th><th>Bakken</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">"Per varken" is de opname van vandaag in kg per varken. "Bakken" toont hoeveel van de zes voederbakken nu voeder bevatten.</p>
+    </div>
+
+    <div class="card wide">
+      <h2>Afgeleverd voeder per kotje, vandaag</h2>
+      <div class="legend" id="legend1"></div>
+      <figure><svg id="chart-pens" viewBox="0 0 1400 260" role="img" aria-label="Staafdiagram: afgeleverd voeder per kotje vandaag, gegroepeerd per compartiment en gekleurd per voedersoort."></svg></figure>
+    </div>
+
+    <div class="card">
+      <h2>Afgeleverd per dag, per voedersoort</h2>
+      <figure><svg id="chart-days" viewBox="0 0 680 240" role="img" aria-label="Gestapeld staafdiagram: afgeleverd voeder per dag, opgesplitst per voedersoort."></svg></figure>
+    </div>
+
+    <div class="card">
+      <h2>Logboek</h2>
+      <div class="toolbar" style="margin-bottom:8px">
+        <button class="btn" id="copy-csv">Kopieer leveringen als CSV</button>
+        <span class="muted" id="copy-msg"></span>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+'use strict';
+// ------------------------------------------------------------------ configuratie
+const FEEDS = {
+  biggen: { name: 'Biggenvoeder',  color: '#257de0', maxW: 25 },
+  start:  { name: 'Startvoeder',   color: '#f47230', maxW: 45 },
+  groei:  { name: 'Groeivoeder',   color: '#00b894', maxW: 75 },
+  afmest: { name: 'Afmestvoeder',  color: '#f2a600', maxW: Infinity },
+};
+const FEED_ORDER = ['biggen', 'start', 'groei', 'afmest'];
+const CFG = {
+  pigsPerPen: 12,
+  troughCap: 30,          // kg per voederbak
+  requestBelow: 0.25,     // bak vraagt voeder onder 25 %
+  groupBelow: 0.50,       // bakken onder 50 % rijden mee in dezelfde beurt
+  fillTo: 0.90,           // bijvullen tot 90 %
+  weighCap: 300,          // kg, weegsilo
+  chainRate: 20,          // kg/min, vijzel van silo naar ketting
+  chainParcel: 2,         // kg per bolletje op de ketting
+  chainLoopMin: 3,        // minuten voor één rondgang van de ketting
+  loopRate: 10,           // kg/min, verdeelvijzel
+  loopParcel: 0.5,        // kg per bolletje in de lus
+  loopTimeMin: 1.5,       // minuten voor één rondgang van de lus
+  fcr: 2.6,               // kg voeder per kg groei
+  retryAfterMin: 60,      // minuten voor een nieuwe poging na een alarm
+};
+// eetlust in kg per varken per dag, in functie van het gewicht
+const APPETITE = [[15, 0.8], [20, 1.0], [40, 1.7], [60, 2.3], [80, 2.7], [110, 3.1], [130, 3.2]];
+function appetite(w) {
+  if (w <= APPETITE[0][0]) return APPETITE[0][1];
+  for (let i = 1; i < APPETITE.length; i++) {
+    if (w <= APPETITE[i][0]) { const [w0, a0] = APPETITE[i - 1], [w1, a1] = APPETITE[i]; return a0 + (a1 - a0) * (w - w0) / (w1 - w0); }
+  }
+  return APPETITE[APPETITE.length - 1][1];
+}
+function dayFactor(h) { if (h < 6 || h >= 22) return 0.45; if ((h >= 6 && h < 10) || (h >= 16 && h < 20)) return 1.35; return 1.0; }
+function feedForWeight(w) { for (const id of FEED_ORDER) if (w < FEEDS[id].maxW) return id; return 'afmest'; }
+
+// ------------------------------------------------------------------ geometrie (bovenaanzicht)
+const G = { W: 1400, H: 760, BX0: 360, BX1: 1360, BY0: 70, BY1: 670, AY0: 320, AY1: 420, CY0: 355, CY1: 385, CW: 250, AISLE: 30, ROWS: 3, CX0: 50, CX1: 1310 };
+G.P = 2 * (G.CX1 - G.CX0) + 2 * (G.CY1 - G.CY0);                  // omtrek van de ketting
+function chainPos(s) {                                             // positie op de ketting (kloksgewijs, start linksboven)
+  s = ((s % G.P) + G.P) % G.P;
+  const L = G.CX1 - G.CX0, Hh = G.CY1 - G.CY0;
+  if (s < L) return [G.CX0 + s, G.CY0];
+  s -= L; if (s < Hh) return [G.CX1, G.CY0 + s];
+  s -= Hh; if (s < L) return [G.CX1 - s, G.CY1];
+  s -= L; return [G.CX0, G.CY1 - s];
+}
+function siloGeom(i) { const row = i < 6 ? 0 : 1, col = i % 6; const cx = 72 + col * 50, cy = row === 0 ? 275 : 485; const s = row === 0 ? cx - G.CX0 : (G.CX1 - G.CX0) + (G.CY1 - G.CY0) + (G.CX1 - cx); return { cx, cy, row, s }; }
+function compGeom(c) {                                             // c = 0..7 ; 0..3 boven, 4..7 onder
+  const top = c < 4, k = c % 4;
+  const Lx = G.BX0 + k * G.CW, cx = Lx + G.CW / 2;
+  const yTop = top ? G.BY0 : G.AY1, yBot = top ? G.AY0 : G.BY1;
+  const rh = (yBot - yTop) / G.ROWS;
+  const sy = top ? (G.CY0 + G.AY0) / 2 : (G.CY1 + G.AY1) / 2;        // weegsilo
+  const sOut = top ? cx - G.CX0 : (G.CX1 - G.CX0) + (G.CY1 - G.CY0) + (G.CX1 - cx);
+  const yFar = top ? yTop + 14 : yBot - 14;
+  const Lv = Math.abs(sy - yFar), Ltot = 2 * Lv + 14;
+  const pens = [];
+  // kot 1..3 links (van de gang weg), kot 4..6 rechts (terug naar de gang): volgorde van de lus
+  const rowsNear2Far = top ? [2, 1, 0] : [0, 1, 2];
+  rowsNear2Far.forEach((r, idx) => { const y = yTop + r * rh, mid = y + rh / 2; pens.push({ side: -1, row: r, y, mid, s: Math.abs(sy - mid), id: idx + 1 }); });
+  rowsNear2Far.slice().reverse().forEach((r, idx) => { const y = yTop + r * rh, mid = y + rh / 2; pens.push({ side: 1, row: r, y, mid, s: Lv + 14 + (Lv - Math.abs(sy - mid)), id: idx + 4 }); });
+  return { top, k, Lx, cx, yTop, yBot, rh, sy, sOut, yFar, Lv, Ltot, pens };
+}
+function loopPos(g, s) {                                           // positie in de lus van compartiment g
+  const dir = g.top ? -1 : 1, xL = g.cx - 7, xR = g.cx + 7;
+  if (s < g.Lv) return [xL, g.sy + dir * s];
+  if (s < g.Lv + 14) return [xL + (s - g.Lv), g.yFar];
+  return [xR, g.yFar - dir * (s - g.Lv - 14)];
+}
+
+// ------------------------------------------------------------------ toestand
+let S, raf, lastTs = 0, speed = 20, uiTick = 0;
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function fmt(x, d = 1) { return x.toFixed(d).replace('.', ','); }
+function clock(t) { const day = Math.floor(t / 1440) + 1, m = Math.floor(t % 1440); return `Dag ${day} · ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+
+function newState() {
+  const compWeights = [22, 30, 38, 52, 65, 80, 95, 108];
+  const siloTypes = ['biggen', 'start', 'start', 'start', 'groei', 'groei', 'groei', 'afmest', 'afmest', 'afmest', 'afmest', 'biggen'];
+  const st = {
+    t: 6 * 60, day: 1,
+    silos: siloTypes.map((feed, i) => ({ i, feed, cap: 12000, kg: Math.round(rnd(2500, 11000) / 100) * 100, used: 0 })),
+    comps: compWeights.map((w, c) => ({
+      c, g: compGeom(c), feedOverride: 'auto', weigh: { kg: 0, feed: null }, rounds: 0, roundsToday: 0, alarmUntil: -1, queued: false,
+      pens: Array.from({ length: 6 }, (_, p) => ({ p, pigs: CFG.pigsPerPen, w: w + rnd(-2, 2), trough: CFG.troughCap * rnd(0.3, 0.85), troughFeed: feedForWeight(w),
+        pending: false, deliveredToday: 0, eatenToday: 0, deliveredTotal: 0, hungryMin: 0 })),
+    })),
+    chain: { parcels: [], running: false, outlet: -1 },
+    ctrl: { state: 'IDLE', queue: [], round: null },
+    log: [], deliveries: [], days: [], todayByFeed: {}, selected: 0,
+  };
+  st.comps.forEach(cp => cp.pens.forEach(p => { p.troughFeed = feedForWeight(p.w); }));
+  return st;
+}
+function logEv(text, cls = '') { S.log.push({ t: S.t, text, cls }); if (S.log.length > 400) S.log.shift(); }
+function compFeed(cp) { if (cp.feedOverride !== 'auto') return cp.feedOverride; const avg = cp.pens.reduce((a, p) => a + p.w, 0) / cp.pens.length; return feedForWeight(avg); }
+
+// ------------------------------------------------------------------ simulatie
+function step(dt) {                                                // dt in minuten
+  const h = (S.t % 1440) / 60, df = dayFactor(h);
+  // 1. varkens eten
+  for (const cp of S.comps) for (const p of cp.pens) {
+    const rate = appetite(p.w) * p.pigs / 1440 * df;
+    const eat = Math.min(rate * dt, p.trough);
+    p.trough -= eat; p.eatenToday += eat; p.w += eat / p.pigs / CFG.fcr;
+    if (p.trough <= 0.01) { p.trough = 0; p.hungryMin += dt; }
+    // 2. vraag vanuit de voederbak
+    if (!p.pending && p.trough < CFG.requestBelow * CFG.troughCap) { p.pending = true; }
+  }
+  for (const cp of S.comps) {
+    if (!cp.queued && S.t >= cp.alarmUntil && cp.pens.some(p => p.pending)) {
+      cp.queued = true; S.ctrl.queue.push(cp.c);
+      logEv(`Compartiment ${cp.c + 1}: voederbak van kot ${cp.pens.filter(p => p.pending).map(p => p.p + 1).join(', ')} vraagt voeder. In wachtrij gezet.`);
+    }
+  }
+  // 3. sturing
+  controller(dt);
+  // 4. dagwissel
+  const newDay = Math.floor((S.t + dt) / 1440) + 1;
+  S.t += dt;
+  if (newDay !== S.day) endOfDay();
+}
+
+function endOfDay() {
+  const rec = { day: S.day, byFeed: { ...S.todayByFeed }, byComp: S.comps.map(cp => cp.pens.reduce((a, p) => a + p.deliveredToday, 0)) };
+  S.days.push(rec); if (S.days.length > 14) S.days.shift();
+  for (const cp of S.comps) { cp.roundsToday = 0; for (const p of cp.pens) { p.deliveredToday = 0; p.eatenToday = 0; p.hungryMin = 0; } }
+  S.todayByFeed = {}; S.day += 1;
+  logEv(`Nieuwe dag ${S.day}. Dagtotalen opgeslagen.`, 'ok');
+}
+
+function startRound(cp) {
+  const feed = compFeed(cp);
+  const cands = S.silos.filter(s => s.feed === feed && s.kg > 0).sort((a, b) => a.kg - b.kg);
+  if (!cands.length) {
+    cp.alarmUntil = S.t + CFG.retryAfterMin; cp.queued = false;
+    logEv(`ALARM: geen silo met ${FEEDS[feed].name} voor compartiment ${cp.c + 1}. Nieuwe poging over ${CFG.retryAfterMin} min.`, 'alarm');
+    return false;
+  }
+  if (cp.weigh.kg > 0.5 && cp.weigh.feed && cp.weigh.feed !== feed) {
+    logEv(`Weegsilo ${cp.c + 1} bevat nog ${fmt(cp.weigh.kg)} kg ${FEEDS[cp.weigh.feed].name}; wordt eerst verdeeld met de nieuwe beurt.`);
+  }
+  const silo = cands[0];
+  const pens = cp.pens.filter(p => p.pending || p.trough < CFG.groupBelow * CFG.troughCap)
+    .map(p => ({ p, target: Math.max(0, Math.round((CFG.fillTo * CFG.troughCap - p.trough) * 2) / 2) })).filter(x => x.target >= 1);
+  pens.sort((a, b) => cp.g.pens[a.p.p].s - cp.g.pens[b.p.p].s);
+  cp.pens.forEach(p => { if (!pens.some(x => x.p === p)) p.pending = false; });
+  if (!pens.length) { cp.queued = false; return false; }
+  const total = pens.reduce((a, x) => a + x.target, 0);
+  const toLoad = Math.max(0, Math.round((total * 1.02 + 1 - cp.weigh.kg) * 2) / 2);   // kleine marge: wat overblijft blijft in de weegsilo
+  S.ctrl.round = { cp, feed, silo, pens, total, toLoad, sentNominal: 0, acc: 0, augerOn: toLoad > 0, weighStart: cp.weigh.kg, weighed: 0, penIdx: 0, sub: 'dosing', penStartKg: 0, loop: [], penDone: [], startT: S.t };
+  cp.weigh.feed = feed;
+  S.ctrl.state = toLoad > 0 ? 'LOADING' : 'DISTRIBUTING';
+  S.chain.outlet = toLoad > 0 ? cp.c : -1; S.chain.running = toLoad > 0;
+  cp.rounds++; cp.roundsToday++;
+  pens.forEach(x => { x.p.pending = false; });
+  logEv(`Beurt gestart voor compartiment ${cp.c + 1}: ${FEEDS[feed].name} uit silo ${silo.i + 1}, ${fmt(total)} kg voor kot ${pens.map(x => x.p.p + 1).join(', ')}${cp.weigh.kg > 0.5 ? ` (${fmt(cp.weigh.kg)} kg nog in weegsilo)` : ''}.`);
+  if (toLoad === 0) startPen();
+  return true;
+}
+
+function controller(dt) {
+  const C = S.ctrl, R = C.round;
+  if (C.state === 'IDLE') {
+    while (C.queue.length) { const cp = S.comps[C.queue.shift()]; if (startRound(cp)) break; }
+    return;
+  }
+  if (C.state === 'LOADING') {
+    const cp = R.cp, silo = R.silo;
+    if (R.augerOn) {
+      let want = Math.min(CFG.chainRate * dt, R.toLoad - R.sentNominal, silo.kg);
+      if (want <= 0) { R.augerOn = false; if (silo.kg <= 0) logEv(`Silo ${silo.i + 1} is leeg tijdens de beurt; de rest ontbreekt.`, 'alarm'); }
+      else {
+        R.sentNominal += want; R.acc += want; silo.kg -= want; silo.used += want;
+        while (R.acc >= CFG.chainParcel || (!R.augerOn && R.acc > 0)) {
+          const nom = Math.min(CFG.chainParcel, R.acc); R.acc -= nom;
+          const m = nom * Math.max(0.9, Math.min(1.1, 1 + 0.04 * gauss()));   // doseerfout van de silovijzel: de weegsilo meet wat er echt aankomt
+          S.chain.parcels.push({ s: siloGeom(silo.i).s, m, feed: R.feed });
+        }
+        if (R.sentNominal >= R.toLoad - 1e-9) { R.augerOn = false; if (R.acc > 0) { S.chain.parcels.push({ s: siloGeom(silo.i).s, m: R.acc, feed: R.feed }); R.acc = 0; } }
+      }
+    }
+    // ketting loopt, lossen aan de open uitloop
+    const v = G.P / CFG.chainLoopMin * dt, sOut = cp.g.sOut;
+    for (const pc of S.chain.parcels) {
+      const s0 = pc.s, s1 = pc.s + v;
+      const crossed = (s0 < sOut && s1 >= sOut) || (s1 >= G.P && (sOut >= s0 || sOut <= s1 - G.P));
+      if (crossed) { cp.weigh.kg = Math.min(CFG.weighCap, cp.weigh.kg + pc.m); pc.dead = true; } else pc.s = s1 % G.P;
+    }
+    S.chain.parcels = S.chain.parcels.filter(p => !p.dead);
+    if (!R.augerOn && S.chain.parcels.length === 0) {
+      S.chain.running = false; S.chain.outlet = -1;
+      R.weighed = cp.weigh.kg;
+      const got = R.weighed - R.weighStart;
+      logEv(`Weegsilo ${cp.c + 1}: ${fmt(got)} kg aangekomen (gevraagd ${fmt(R.toLoad)} kg, afwijking ${got - R.toLoad >= 0 ? '+' : ''}${fmt(got - R.toLoad)} kg). Verdeling start.`);
+      C.state = 'DISTRIBUTING'; startPen();
+    }
+    return;
+  }
+  if (C.state === 'DISTRIBUTING') {
+    const cp = R.cp, x = R.pens[R.penIdx];
+    if (!x) { finishRound(); return; }
+    const g = cp.g, pen = g.pens[x.p.p];
+    // 1. doseren: de vijzel neemt voeder uit de weegsilo; de klep van het kotje staat open.
+    //    De sturing stopt de toevoer zodra (gewicht dat de weegsilo verliet) - (geschatte inhoud van de lus tot aan de klep) de vraag bereikt.
+    //    Wat de weegsilo verlaat = wat al in de bak viel + wat nog in de lus onderweg is. De sturing schat dat laatste
+    //    (vijzeldebiet × looptijd tot de klep) en sluit de klep zodra de bak zijn vraag heeft. Wat dan nog onderweg is,
+    //    passeert de gesloten klep en keert terug in de weegsilo. Pas na die terugkeer wordt het gewicht geregistreerd.
+    if (R.sub === 'dosing') {
+      const take = Math.min(CFG.loopRate * dt, cp.weigh.kg);
+      if (take > 0) { cp.weigh.kg -= take; R.loopAcc = (R.loopAcc || 0) + take; while (R.loopAcc >= CFG.loopParcel) { R.loopAcc -= CFG.loopParcel; R.loop.push({ s: 0, m: CFG.loopParcel }); } }
+      const inLoop = R.loop.reduce((a, pc) => a + (pc.s < pen.s ? pc.m : 0), 0);   // nog onderweg tussen weegsilo en klep (sturing: debiet × looptijd)
+      const left = R.penStartKg - cp.weigh.kg, dropped = left - inLoop;
+      const outOfFeed = cp.weigh.kg <= 0 && R.loop.length === 0;
+      if (dropped >= x.target - 1e-9 || outOfFeed || x.p.trough >= CFG.troughCap) {
+        R.sub = 'returning';                                                   // klep dicht, toevoer dicht, lus draait leeg terug in de weegsilo
+        if (R.loopAcc > 0) { R.loop.push({ s: 0, m: R.loopAcc }); R.loopAcc = 0; }
+        if (outOfFeed && dropped < x.target - 0.5) logEv(`Weegsilo ${cp.c + 1} leeg vóór kot ${x.p.p + 1} zijn ${fmt(x.target)} kg had; de rest komt bij de volgende beurt.`);
+        if (x.p.trough >= CFG.troughCap) logEv(`Voederbak van kot ${x.p.p + 1} (compartiment ${cp.c + 1}) meldt vol: klep vroeger gesloten, rest keert terug.`);
+      }
+    }
+    // 2. lus draait: lossen aan de open klep; wat de gesloten klep passeert keert terug in de weegsilo
+    const v = g.Ltot / CFG.loopTimeMin * dt, valveOpen = R.sub === 'dosing';
+    for (const pc of R.loop) {
+      const s1 = pc.s + v;
+      if (valveOpen && pc.s < pen.s && s1 >= pen.s) { x.p.trough += pc.m; x.p.troughFeed = R.feed; pc.dead = true; }
+      else if (s1 >= g.Ltot) { cp.weigh.kg += pc.m; R.returned = (R.returned || 0) + pc.m; pc.dead = true; }
+      else pc.s = s1;
+    }
+    R.loop = R.loop.filter(p => !p.dead);
+    // 3. lus leeg: gewicht van de weegsilo is weer stabiel en exact → registreren
+    if (R.sub === 'returning' && R.loop.length === 0) {
+      const got = R.penStartKg - cp.weigh.kg;
+      x.got = got; R.penDone.push(x);
+      x.p.deliveredToday += got; x.p.deliveredTotal += got; x.p.pending = false;
+      S.todayByFeed[R.feed] = (S.todayByFeed[R.feed] || 0) + got;
+      S.deliveries.push({ day: S.day, t: S.t, comp: cp.c + 1, pen: x.p.p + 1, feed: R.feed, silo: R.silo.i + 1, kg: got });
+      logEv(`Kot ${x.p.p + 1} van compartiment ${cp.c + 1}: ${fmt(got, 2)} kg ${FEEDS[R.feed].name} geregistreerd, vraag was ${fmt(x.target)} kg (weegsilo ${fmt(R.penStartKg, 2)} → ${fmt(cp.weigh.kg, 2)} kg, ${fmt(R.returned || 0, 1)} kg via de lus teruggekeerd).`, 'ok'); R.returned = 0;
+      R.penIdx++; startPen();
+    }
+  }
+}
+function startPen() {
+  const R = S.ctrl.round, x = R.pens[R.penIdx];
+  if (!x) { finishRound(); return; }
+  R.sub = 'dosing'; R.penStartKg = R.cp.weigh.kg; R.loopAcc = 0;
+}
+function finishRound() {
+  const R = S.ctrl.round, cp = R.cp;
+  const dist = R.penDone.reduce((a, x) => a + x.got, 0);
+  logEv(`Beurt compartiment ${cp.c + 1} klaar: ${fmt(dist)} kg verdeeld over ${R.penDone.length} kotjes, ${fmt(cp.weigh.kg)} kg rest in de weegsilo. Duur ${Math.round(S.t - R.startT)} min.`, 'ok');
+  cp.queued = false; S.ctrl.round = null; S.ctrl.state = 'IDLE';
+}
+
+// ------------------------------------------------------------------ tekening (bovenaanzicht)
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const V = {};                                                       // verwijzingen naar SVG-elementen
+function buildPlan() {
+  const svg = document.getElementById('plan'); svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  // silo's
+  V.silos = [];
+  const gSil = el('g', {}, svg);
+  el('rect', { x: 30, y: 200, width: 315, height: 360, rx: 10, fill: 'none', stroke: '#9a9a9a', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, gSil);
+  el('text', { x: 187, y: 222, 'font-size': 13, 'font-weight': 600, fill: '#222', 'text-anchor': 'middle' }, gSil).textContent = "buiten de stal: 12 voedersilo's";
+  el('text', { x: 187, y: 538, 'font-size': 11, fill: '#777', 'text-anchor': 'middle' }, gSil).textContent = 'vijzel (slak) van elke silo naar de ketting';
+  for (let i = 0; i < 12; i++) {
+    const sg = siloGeom(i);
+    const clip = el('clipPath', { id: 'sc' + i }, defs); el('circle', { cx: sg.cx, cy: sg.cy, r: 19 }, clip);
+    const y1 = sg.row === 0 ? sg.cy + 21 : sg.cy - 21, y2 = sg.row === 0 ? G.CY0 - 2 : G.CY1 + 2;
+    const auger = el('line', { x1: sg.cx, y1, x2: sg.cx, y2, stroke: '#bbb', 'stroke-width': 3 }, gSil);
+    const ring = el('circle', { cx: sg.cx, cy: sg.cy, r: 21, fill: '#fff', stroke: '#1b8fd6', 'stroke-width': 3 }, gSil);
+    const lvl = el('rect', { x: sg.cx - 20, y: sg.cy + 19, width: 40, height: 0, fill: '#ccc', 'clip-path': `url(#sc${i})`, opacity: 0.55 }, gSil);
+    const txt = el('text', { x: sg.cx, y: sg.cy + 4, 'font-size': 12, 'font-weight': 700, fill: '#222', 'text-anchor': 'middle' }, gSil); txt.textContent = i + 1;
+    V.silos.push({ ring, lvl, auger, txt });
+  }
+  // stal
+  const gBarn = el('g', {}, svg);
+  el('rect', { x: G.BX0, y: G.BY0, width: G.BX1 - G.BX0, height: G.BY1 - G.BY0, fill: '#fff', stroke: '#222', 'stroke-width': 5 }, gBarn);
+  V.comps = [];
+  for (let c = 0; c < 8; c++) {
+    const g = compGeom(c), cp = S.comps[c];
+    const gc = el('g', {}, gBarn);
+    const bg = el('rect', { x: g.Lx, y: g.yTop, width: G.CW, height: g.yBot - g.yTop, fill: '#fff', class: 'comp-sel' }, gc);
+    bg.addEventListener('click', () => { S.selected = c; renderComp(); });
+    el('line', { x1: g.cx - G.AISLE / 2, y1: g.yTop, x2: g.cx - G.AISLE / 2, y2: g.yBot, stroke: '#9a9a9a', 'stroke-width': 1.5 }, gc);
+    el('line', { x1: g.cx + G.AISLE / 2, y1: g.yTop, x2: g.cx + G.AISLE / 2, y2: g.yBot, stroke: '#9a9a9a', 'stroke-width': 1.5 }, gc);
+    for (let r = 1; r < G.ROWS; r++) { const y = g.yTop + r * g.rh; el('line', { x1: g.Lx, y1: y, x2: g.cx - G.AISLE / 2, y2: y, stroke: '#9a9a9a', 'stroke-width': 1.5 }, gc); el('line', { x1: g.cx + G.AISLE / 2, y1: y, x2: g.Lx + G.CW, y2: y, stroke: '#9a9a9a', 'stroke-width': 1.5 }, gc); }
+    // lus van de verdeelvijzel
+    const loopPath = `M${g.cx - 7},${g.sy} L${g.cx - 7},${g.yFar} L${g.cx + 7},${g.yFar} L${g.cx + 7},${g.sy}`;
+    el('path', { d: loopPath, fill: 'none', stroke: '#8e44ad', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, gc);
+    const loopRun = el('path', { d: loopPath, fill: 'none', stroke: '#fff', 'stroke-width': 1.2, 'stroke-linejoin': 'round', opacity: 0 }, gc);
+    // pijl die de richting van de lus toont
+    const ay = g.top ? g.sy - 40 : g.sy + 40, ad = g.top ? -1 : 1;
+    el('polygon', { points: `${g.cx - 7},${ay + ad * 5} ${g.cx - 11},${ay - ad * 3} ${g.cx - 3},${ay - ad * 3}`, fill: '#8e44ad' }, gc);
+    el('polygon', { points: `${g.cx + 7},${ay - ad * 5} ${g.cx + 3},${ay + ad * 3} ${g.cx + 11},${ay + ad * 3}`, fill: '#8e44ad' }, gc);
+    // rode uitloop van de ketting naar de weegsilo
+    const yChain = g.top ? G.CY0 : G.CY1;
+    el('line', { x1: g.cx, y1: yChain, x2: g.cx, y2: g.sy, stroke: '#d7263d', 'stroke-width': 3 }, gc);
+    const outlet = el('polygon', { points: g.top ? `${g.cx - 6},${yChain - 2} ${g.cx + 6},${yChain - 2} ${g.cx},${yChain - 10}` : `${g.cx - 6},${yChain + 2} ${g.cx + 6},${yChain + 2} ${g.cx},${yChain + 10}`, fill: '#fff', stroke: '#d7263d', 'stroke-width': 1.5 }, gc);
+    // weegsilo
+    const clip = el('clipPath', { id: 'wc' + c }, defs); el('circle', { cx: g.cx, cy: g.sy, r: 11 }, clip);
+    el('circle', { cx: g.cx, cy: g.sy, r: 12, fill: '#fff', stroke: '#0f6a30', 'stroke-width': 2 }, gc);
+    const wlvl = el('rect', { x: g.cx - 12, y: g.sy + 11, width: 24, height: 0, fill: '#1f9d4c', 'clip-path': `url(#wc${c})` }, gc);
+    const lcy = g.top ? g.sy + 9 : g.sy - 13;
+    el('rect', { x: g.cx - 12, y: lcy, width: 6, height: 4, fill: '#222' }, gc); el('rect', { x: g.cx + 6, y: lcy, width: 6, height: 4, fill: '#222' }, gc);
+    const wtxt = el('text', { x: g.cx + 18, y: g.sy + 4, 'font-size': 10, fill: '#0f6a30', 'font-weight': 600 }, gc); wtxt.textContent = '0 kg';
+    // kotjes, voederbakken, kleppen
+    const pens = g.pens.map(pg => {
+      const x = pg.side < 0 ? g.cx - G.AISLE / 2 - 4 - 12 : g.cx + G.AISLE / 2 + 4;
+      const ty0 = pg.y + 10, th = g.rh - 20;
+      const pclip = el('clipPath', { id: `tc${c}_${pg.id}` }, defs); el('rect', { x, y: ty0, width: 12, height: th, rx: 5 }, pclip);
+      const fill = el('rect', { x, y: ty0 + th, width: 12, height: 0, fill: FEEDS[cp.pens[pg.id - 1].troughFeed].color, 'clip-path': `url(#tc${c}_${pg.id})` }, gc);
+      el('rect', { x, y: ty0, width: 12, height: th, rx: 5, fill: 'none', stroke: '#d86a9a', 'stroke-width': 1.2 }, gc);
+      const bx1 = pg.side < 0 ? g.cx - 7 : g.cx + 7, bx2 = pg.side < 0 ? x + 12 : x;
+      el('line', { x1: bx1, y1: pg.mid, x2: bx2, y2: pg.mid, stroke: '#8e44ad', 'stroke-width': 2 }, gc);
+      const vx = (bx1 + bx2) / 2;
+      const valve = el('rect', { x: vx - 3.5, y: pg.mid - 3.5, width: 7, height: 7, fill: '#ddd', stroke: '#555', 'stroke-width': 1 }, gc);
+      const lx = pg.side < 0 ? g.Lx + 6 : g.cx + G.AISLE / 2 + 22;
+      const ltxt = el('text', { x: lx, y: pg.y + g.rh - 17, 'font-size': 9.5, fill: '#555', 'font-weight': 600 }, gc); ltxt.textContent = `kot ${pg.id}`;
+      const wtx = el('text', { x: lx, y: pg.y + g.rh - 6, 'font-size': 9.5, fill: '#888' }, gc);
+      return { fill, valve, wtx, th, ty0 };
+    });
+    const ly = g.yTop + 14;
+    el('text', { x: g.Lx + 8, y: ly, 'font-size': 10, fill: '#666', 'pointer-events': 'none' }, gc).textContent = 'Compartiment';
+    el('text', { x: g.Lx + 8, y: ly + 16, 'font-size': 15, 'font-weight': 700, fill: '#222', 'pointer-events': 'none' }, gc).textContent = c + 1;
+    const ftxt = el('text', { x: g.Lx + 28, y: ly + 16, 'font-size': 9, fill: '#666', 'pointer-events': 'none' }, gc);
+    const sel = el('rect', { x: g.Lx + 2, y: g.yTop + 2, width: G.CW - 4, height: g.yBot - g.yTop - 4, fill: 'none', stroke: '#1b8fd6', 'stroke-width': 3, 'pointer-events': 'none', opacity: 0 }, gc);
+    V.comps.push({ bg, loopRun, outlet, wlvl, wtxt, pens, ftxt, sel });
+  }
+  // middengang en compartimentwanden
+  el('line', { x1: G.BX0, y1: G.AY0, x2: G.BX1, y2: G.AY0, stroke: '#222', 'stroke-width': 4 }, gBarn);
+  el('line', { x1: G.BX0, y1: G.AY1, x2: G.BX1, y2: G.AY1, stroke: '#222', 'stroke-width': 4 }, gBarn);
+  for (let k = 1; k < 4; k++) { const x = G.BX0 + k * G.CW; el('line', { x1: x, y1: G.BY0, x2: x, y2: G.AY0, stroke: '#222', 'stroke-width': 3 }, gBarn); el('line', { x1: x, y1: G.AY1, x2: x, y2: G.BY1, stroke: '#222', 'stroke-width': 3 }, gBarn); }
+  // ketting
+  el('rect', { x: G.CX0, y: G.CY0, width: G.CX1 - G.CX0, height: G.CY1 - G.CY0, rx: 8, fill: 'none', stroke: '#d7263d', 'stroke-width': 3.5 }, svg);
+  V.chainRun = el('rect', { x: G.CX0, y: G.CY0, width: G.CX1 - G.CX0, height: G.CY1 - G.CY0, rx: 8, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, opacity: 0 }, svg);
+  for (const x of [700, 1100]) { el('polygon', { points: `${x},${G.CY0 - 5} ${x + 10},${G.CY0} ${x},${G.CY0 + 5}`, fill: '#d7263d' }, svg); el('polygon', { points: `${x + 10},${G.CY1 - 5} ${x},${G.CY1} ${x + 10},${G.CY1 + 5}`, fill: '#d7263d' }, svg); }
+  el('rect', { x: G.CX1 - 6, y: G.CY0 - 12, width: 34, height: G.CY1 - G.CY0 + 24, rx: 4, fill: '#fde3e7', stroke: '#d7263d', 'stroke-width': 2 }, svg);
+  el('text', { x: G.CX1 + 11, y: G.CY1 + 28, 'font-size': 10, 'text-anchor': 'middle', fill: '#d7263d' }, svg).textContent = 'aandrijving';
+  el('text', { x: (G.BX0 + G.BX1) / 2, y: G.AY0 + 14, 'font-size': 12, fill: '#d7263d', 'text-anchor': 'middle', 'font-weight': 600 }, svg).textContent = 'voederketting (gesloten kringloop)';
+  el('text', { x: (G.BX0 + G.BX1) / 2, y: G.AY1 - 8, 'font-size': 12, fill: '#222', 'text-anchor': 'middle' }, svg).textContent = 'centrale middengang';
+  V.pChain = el('g', {}, svg); V.pLoop = el('g', {}, svg); V.poolChain = []; V.poolLoop = [];
+}
+function drawParcels(group, pool, list, posFn, r, colorFn) {
+  while (pool.length < list.length) pool.push(el('circle', { r, stroke: '#fff', 'stroke-width': 0.8 }, group));
+  for (let i = 0; i < pool.length; i++) {
+    const c = pool[i];
+    if (i < list.length) { const [x, y] = posFn(list[i]); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('fill', colorFn(list[i])); c.style.display = ''; }
+    else c.style.display = 'none';
+  }
+}
+function renderPlan() {
+  const R = S.ctrl.round;
+  for (let i = 0; i < 12; i++) {
+    const s = S.silos[i], v = V.silos[i], frac = Math.max(0, s.kg / s.cap);
+    v.ring.setAttribute('stroke', FEEDS[s.feed].color); v.lvl.setAttribute('fill', FEEDS[s.feed].color);
+    v.lvl.setAttribute('height', 40 * frac); v.lvl.setAttribute('y', siloGeom(i).cy + 19 - 40 * frac);
+    const active = R && S.ctrl.state === 'LOADING' && R.silo.i === i && R.augerOn;
+    v.auger.setAttribute('stroke', active ? FEEDS[s.feed].color : '#bbb'); v.auger.setAttribute('class', active ? 'flow-run' : '');
+    v.ring.setAttribute('stroke-width', active ? 5 : 3);
+  }
+  for (let c = 0; c < 8; c++) {
+    const cp = S.comps[c], v = V.comps[c], g = cp.g;
+    const wf = Math.min(1, cp.weigh.kg / CFG.weighCap); v.wlvl.setAttribute('height', 22 * wf); v.wlvl.setAttribute('y', g.sy + 11 - 22 * wf);
+    v.wlvl.setAttribute('fill', cp.weigh.feed ? FEEDS[cp.weigh.feed].color : '#1f9d4c');
+    v.wtxt.textContent = fmt(cp.weigh.kg, 0) + ' kg';
+    const isRound = R && R.cp === cp;
+    v.outlet.setAttribute('fill', isRound && S.chain.outlet === c ? '#d7263d' : '#fff');
+    v.loopRun.setAttribute('class', isRound && S.ctrl.state === 'DISTRIBUTING' ? 'flow-run' : ''); v.loopRun.setAttribute('opacity', isRound && S.ctrl.state === 'DISTRIBUTING' ? 0.9 : 0);
+    v.ftxt.textContent = FEEDS[compFeed(cp)].name + (cp.feedOverride !== 'auto' ? ' (vast)' : '');
+    v.sel.setAttribute('opacity', S.selected === c ? 1 : 0);
+    v.bg.setAttribute('fill', isRound ? '#fff8f9' : '#fff');
+    cp.pens.forEach((p, i) => {
+      const pv = v.pens[i], f = Math.min(1, p.trough / CFG.troughCap);
+      pv.fill.setAttribute('height', pv.th * f); pv.fill.setAttribute('y', pv.ty0 + pv.th - pv.th * f); pv.fill.setAttribute('fill', FEEDS[p.troughFeed].color);
+      const open = isRound && S.ctrl.state === 'DISTRIBUTING' && R.sub === 'dosing' && R.pens[R.penIdx] && R.pens[R.penIdx].p === p;
+      pv.valve.setAttribute('fill', open ? '#1f9d4c' : (p.pending ? '#f2a600' : '#ddd'));
+      pv.wtx.textContent = `${p.pigs} × ${fmt(p.w, 0)} kg`;
+    });
+  }
+  V.chainRun.setAttribute('class', S.chain.running ? 'flow-run' : ''); V.chainRun.setAttribute('opacity', S.chain.running ? 0.9 : 0);
+  drawParcels(V.pChain, V.poolChain, S.chain.parcels, p => chainPos(p.s), 4, p => FEEDS[p.feed].color);
+  const loopList = R && S.ctrl.state === 'DISTRIBUTING' ? R.loop : [];
+  drawParcels(V.pLoop, V.poolLoop, loopList, p => loopPos(R.cp.g, p.s), 3, () => FEEDS[R.feed].color);
+}
+
+// ------------------------------------------------------------------ panelen
+const $ = id => document.getElementById(id);
+function feedSelect(sel, value, withAuto) {
+  sel.innerHTML = (withAuto ? '<option value="auto">automatisch op gewicht</option>' : '') + FEED_ORDER.map(f => `<option value="${f}">${FEEDS[f].name}</option>`).join('');
+  sel.value = value;
+}
+function renderCtrl() {
+  const C = S.ctrl, R = C.round;
+  $('clock').textContent = clock(S.t);
+  const st = $('ctrl-state');
+  st.textContent = C.state === 'IDLE' ? 'Ketting stil' : C.state === 'LOADING' ? 'Ketting vult weegsilo' : 'Verdeelvijzel doseert';
+  st.className = 'pill ' + (C.state === 'IDLE' ? 'idle' : 'busy');
+  $('ctrl-detail').textContent = R ? `compartiment ${R.cp.c + 1} · ${FEEDS[R.feed].name} uit silo ${R.silo.i + 1}` : (C.queue.length ? `${C.queue.length} compartiment(en) wachten op de ketting` : 'wacht op een vraag van een voederbak');
+  $('k-scale').textContent = R ? fmt(R.cp.weigh.kg) + ' kg' : '—';
+  $('k-scale-l').textContent = R ? `weegsilo compartiment ${R.cp.c + 1} (loadcellen)` : 'weegsilo (geen compartiment actief)';
+  $('k-rounds').textContent = S.comps.reduce((a, c) => a + c.roundsToday, 0);
+  $('k-today').textContent = fmt(Object.values(S.todayByFeed).reduce((a, b) => a + b, 0), 0) + ' kg';
+  $('k-queue').textContent = C.queue.length;
+  $('r-round').textContent = R ? `compartiment ${R.cp.c + 1}, ${fmt(R.total)} kg gevraagd voor ${R.pens.length} kotjes (${R.pens.map(x => `kot ${x.p.p + 1}: ${fmt(x.target)} kg`).join(', ')})` : '—';
+  $('r-silo').textContent = R ? `silo ${R.silo.i + 1} · ${FEEDS[R.feed].name} · nog ${fmt(R.silo.kg, 0)} kg` : '—';
+  $('r-chain').textContent = R && C.state === 'LOADING' ? `${R.augerOn ? 'silovijzel draait' : 'silovijzel gestopt, ketting draait leeg'} · ${fmt(R.sentNominal)} van ${fmt(R.toLoad)} kg op de ketting gezet · ${S.chain.parcels.length} porties onderweg · uitloop ${R.cp.c + 1} open` : (R ? 'klaar, uitloop dicht' : '—');
+  $('r-weigh').textContent = R ? `${fmt(R.cp.weigh.kg, 2)} kg${C.state === 'DISTRIBUTING' ? ` · bij start verdeling ${fmt(R.weighed || R.weighStart, 2)} kg` : ''}` : '—';
+  if (R && C.state === 'DISTRIBUTING') {
+    const x = R.pens[R.penIdx];
+    $('r-loop').textContent = x ? (R.sub === 'dosing' ? `klep kot ${x.p.p + 1} OPEN · vijzel neemt uit de weegsilo · ${fmt(R.penStartKg - R.cp.weigh.kg, 2)} kg vertrokken (deels nog onderweg), vraag ${fmt(x.target)} kg` : `klep kot ${x.p.p + 1} DICHT · lus draait leeg terug in de weegsilo (${R.loop.length} porties onderweg)`) : 'klaar';
+  } else $('r-loop').textContent = R ? 'wacht tot de ketting klaar is' : '—';
+  $('r-queue').textContent = C.queue.length ? C.queue.map(c => `compartiment ${c + 1}`).join(', ') : 'leeg';
+  const alarms = S.comps.filter(c => c.alarmUntil > S.t);
+  const ab = $('alarm'); ab.style.display = alarms.length ? 'block' : 'none';
+  ab.textContent = alarms.map(c => `Alarm: geen silo met ${FEEDS[compFeed(c)].name} voor compartiment ${c.c + 1}. Vul een silo of wijzig de voedersoort. Nieuwe poging om ${clock(c.alarmUntil).split('·')[1].trim()}.`).join(' ');
+}
+function renderComp() {
+  const cp = S.comps[S.selected];
+  $('comp-title').textContent = `Compartiment ${cp.c + 1}`;
+  const sel = $('comp-feed'); if (sel.dataset.c !== String(cp.c)) { feedSelect(sel, cp.feedOverride, true); sel.dataset.c = cp.c; }
+  const tb = $('pen-table').querySelector('tbody');
+  tb.innerHTML = cp.pens.map(p => `<tr><td>Kot ${p.p + 1}</td><td class="num">${p.pigs}</td><td class="num">${fmt(p.w)} kg</td>
+    <td><div class="bar" title="${fmt(p.trough)} kg"><i style="width:${Math.min(100, p.trough / CFG.troughCap * 100)}%;background:${FEEDS[p.troughFeed].color}"></i></div><span class="muted">${fmt(p.trough)} kg${p.trough === 0 ? ' · leeg' : ''}${p.pending ? ' · vraagt' : ''}</span></td>
+    <td class="num">${fmt(p.deliveredToday, 2)} kg</td><td class="num">${fmt(p.eatenToday, 2)} kg</td><td class="num">${fmt(p.eatenToday / p.pigs, 2)} kg</td><td class="num">${fmt(p.deliveredTotal, 1)} kg</td></tr>`).join('');
+  const avg = cp.pens.reduce((a, p) => a + p.w, 0) / cp.pens.length;
+  $('comp-hint').textContent = `Gemiddeld ${fmt(avg)} kg per varken → ${FEEDS[feedForWeight(avg)].name} volgens gewicht. Weegsilo bevat ${fmt(cp.weigh.kg, 2)} kg${cp.weigh.feed ? ' ' + FEEDS[cp.weigh.feed].name : ''}. ${cp.rounds} beurten in totaal. Lege bak: ${cp.pens.reduce((a, p) => a + p.hungryMin, 0) > 0 ? Math.round(cp.pens.reduce((a, p) => a + p.hungryMin, 0)) + ' min vandaag zonder voeder (som over de kotjes)' : 'geen'}.`;
+}
+function renderSilos() {
+  const tb = $('silo-table').querySelector('tbody');
+  if (!tb.dataset.built) {
+    tb.innerHTML = S.silos.map(s => `<tr><td>Silo ${s.i + 1}</td><td><select data-silo="${s.i}"></select></td><td><div class="bar"><i></i></div></td><td class="num"></td><td class="num"></td><td><button class="btn" data-fill="${s.i}">+ 6 000 kg</button></td></tr>`).join('');
+    tb.querySelectorAll('select').forEach(sel => { feedSelect(sel, S.silos[+sel.dataset.silo].feed, false); sel.addEventListener('change', () => { const s = S.silos[+sel.dataset.silo]; s.feed = sel.value; logEv(`Silo ${s.i + 1} staat nu op ${FEEDS[s.feed].name}.`); }); });
+    tb.querySelectorAll('button[data-fill]').forEach(b => b.addEventListener('click', () => { const s = S.silos[+b.dataset.fill]; s.kg = Math.min(s.cap, s.kg + 6000); logEv(`Silo ${s.i + 1} bijgevuld tot ${fmt(s.kg, 0)} kg.`, 'ok'); renderSilos(); }));
+    tb.dataset.built = '1';
+  }
+  const rows = tb.querySelectorAll('tr');
+  S.silos.forEach((s, i) => { const r = rows[i]; const bar = r.querySelector('.bar i'); bar.style.width = (s.kg / s.cap * 100) + '%'; bar.style.background = FEEDS[s.feed].color; r.children[3].textContent = fmt(s.kg, 0) + (s.kg <= 0 ? ' · leeg' : ''); r.children[4].textContent = fmt(s.used, 0) + ' kg'; r.querySelector('select').value = s.feed; });
+}
+function renderCompTable() {
+  const tb = $('comp-table').querySelector('tbody');
+  tb.innerHTML = S.comps.map(cp => { const pigs = cp.pens.reduce((a, p) => a + p.pigs, 0), avg = cp.pens.reduce((a, p) => a + p.w, 0) / cp.pens.length, d = cp.pens.reduce((a, p) => a + p.deliveredToday, 0), e = cp.pens.reduce((a, p) => a + p.eatenToday, 0), f = compFeed(cp);
+    return `<tr><td>${cp.c + 1}</td><td><span class="sw" style="background:${FEEDS[f].color}"></span>${FEEDS[f].name}</td><td class="num">${pigs}</td><td class="num">${fmt(avg)} kg</td><td class="num">${fmt(d, 1)} kg</td><td class="num">${fmt(e, 1)} kg</td><td class="num">${fmt(e / pigs, 2)} kg</td><td class="num">${cp.roundsToday}</td><td>${cp.pens.filter(p => p.trough > 0).length} / 6 gevuld</td></tr>`; }).join('');
+}
+function renderLog() {
+  const box = $('log'); const atBottom = true;
+  box.innerHTML = S.log.slice(-60).reverse().map(e => `<div class="${e.cls}"><span class="t">${clock(e.t)}</span>${e.text}</div>`).join('');
+}
+// ------------------------------------------------------------------ grafieken
+const tip = $('tip');
+function niceMax(v, n) { const raw = v / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; const stp = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; return { max: stp * n, step: stp }; }
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = (ev.clientX + 12) + 'px'; tip.style.top = (ev.clientY + 12) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+function renderChartPens() {
+  const svg = $('chart-pens'); svg.innerHTML = '';
+  const W = 1400, H = 260, mL = 44, mR = 10, mT = 14, mB = 44, pw = W - mL - mR, ph = H - mT - mB;
+  const vals = []; S.comps.forEach(cp => cp.pens.forEach(p => vals.push({ cp, p })));
+  const ticks = 4, max = niceMax(Math.max(5, ...vals.map(v => v.p.deliveredToday)) * 1.05, ticks).max;
+  for (let i = 0; i <= ticks; i++) { const y = mT + ph - ph * i / ticks, val = max * i / ticks; el('line', { x1: mL, y1: y, x2: W - mR, y2: y, stroke: '#eee' }, svg); el('text', { x: mL - 6, y: y + 4, 'font-size': 11, fill: '#666', 'text-anchor': 'end' }, svg).textContent = fmt(val, 0); }
+  const groupW = pw / 8, bw = (groupW - 16) / 6 - 2;
+  vals.forEach((v, i) => {
+    const c = v.cp.c, k = v.p.p, x = mL + c * groupW + 8 + k * (bw + 2), h = ph * v.p.deliveredToday / max;
+    const f = v.p.troughFeed;
+    const rect = el('rect', { x, y: mT + ph - h, width: bw, height: h, rx: 3, fill: FEEDS[f].color }, svg);
+    const hit = el('rect', { x: x - 1, y: mT, width: bw + 2, height: ph, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', ev => showTip(ev, `<b>Compartiment ${c + 1}, kot ${k + 1}</b><br>${fmt(v.p.deliveredToday, 2)} kg geleverd vandaag<br>${fmt(v.p.eatenToday, 2)} kg gegeten · ${v.p.pigs} varkens`));
+    hit.addEventListener('mouseleave', hideTip);
+    if (k === 0) el('text', { x: mL + c * groupW + groupW / 2, y: H - 22, 'font-size': 12, fill: '#333', 'text-anchor': 'middle', 'font-weight': 600 }, svg).textContent = `Compartiment ${c + 1}`;
+    if (k === 0) el('text', { x: mL + c * groupW + groupW / 2, y: H - 8, 'font-size': 10, fill: '#777', 'text-anchor': 'middle' }, svg).textContent = 'kot 1 … 6';
+  });
+  el('line', { x1: mL, y1: mT + ph, x2: W - mR, y2: mT + ph, stroke: '#999' }, svg);
+  el('text', { x: mL - 6, y: mT - 2, 'font-size': 10, fill: '#666', 'text-anchor': 'end' }, svg).textContent = 'kg';
+  $('legend1').innerHTML = FEED_ORDER.map(f => `<span><i class="sw" style="background:${FEEDS[f].color}"></i>${FEEDS[f].name}</span>`).join('');
+}
+function renderChartDays() {
+  const svg = $('chart-days'); svg.innerHTML = '';
+  const W = 680, H = 240, mL = 44, mR = 10, mT = 14, mB = 34, pw = W - mL - mR, ph = H - mT - mB;
+  const days = S.days.slice(-7).concat([{ day: S.day, byFeed: S.todayByFeed, partial: true }]);
+  const max = niceMax(Math.max(50, ...days.map(d => Object.values(d.byFeed).reduce((a, b) => a + b, 0))) * 1.05, 4).max;
+  for (let i = 0; i <= 4; i++) { const y = mT + ph - ph * i / 4; el('line', { x1: mL, y1: y, x2: W - mR, y2: y, stroke: '#eee' }, svg); el('text', { x: mL - 6, y: y + 4, 'font-size': 11, fill: '#666', 'text-anchor': 'end' }, svg).textContent = fmt(max * i / 4, 0); }
+  const slot = pw / days.length, bw = Math.min(56, slot * 0.6);
+  days.forEach((d, i) => {
+    const x = mL + i * slot + (slot - bw) / 2; let y = mT + ph;
+    FEED_ORDER.forEach(f => { const v = d.byFeed[f] || 0; if (v <= 0) return; const h = ph * v / max; y -= h;
+      const r = el('rect', { x, y: y + 1, width: bw, height: Math.max(0, h - 2), rx: 2, fill: FEEDS[f].color, opacity: d.partial ? 0.6 : 1 }, svg);
+      r.addEventListener('mousemove', ev => showTip(ev, `<b>Dag ${d.day}${d.partial ? ' (lopend)' : ''}</b><br>${FEEDS[f].name}: ${fmt(v, 1)} kg`)); r.addEventListener('mouseleave', hideTip); });
+    const tot = Object.values(d.byFeed).reduce((a, b) => a + b, 0);
+    el('text', { x: x + bw / 2, y: H - 18, 'font-size': 11, fill: '#333', 'text-anchor': 'middle' }, svg).textContent = `dag ${d.day}`;
+    el('text', { x: x + bw / 2, y: H - 5, 'font-size': 10, fill: '#777', 'text-anchor': 'middle' }, svg).textContent = d.partial ? 'lopend' : fmt(tot, 0) + ' kg';
+  });
+  el('line', { x1: mL, y1: mT + ph, x2: W - mR, y2: mT + ph, stroke: '#999' }, svg);
+}
+
+// ------------------------------------------------------------------ lus
+function frame(ts) {
+  const real = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
+  if (speed > 0) {
+    let dt = real * speed / 60;                                     // minuten gesimuleerd
+    const sub = 0.05;
+    while (dt > 0) { const d = Math.min(sub, dt); step(d); dt -= d; }
+  }
+  renderPlan();
+  uiTick += real;
+  if (uiTick > 0.25) { uiTick = 0; renderCtrl(); renderComp(); renderSilos(); renderCompTable(); renderLog(); renderChartPens(); renderChartDays(); }
+  raf = requestAnimationFrame(frame);
+}
+function init() {
+  S = newState(); buildPlan();
+  logEv('Simulatie gestart. De voederbakken zijn deels gevuld; de eerste vragen komen vanzelf.', 'ok');
+  $('silo-table').querySelector('tbody').dataset.built = '';
+  renderCtrl(); renderComp(); renderSilos(); renderCompTable(); renderLog(); renderChartPens(); renderChartDays(); renderPlan();
+}
+document.querySelectorAll('#speed button').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.s; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); }));
+$('reset').addEventListener('click', () => { cancelAnimationFrame(raf); init(); lastTs = 0; raf = requestAnimationFrame(frame); });
+$('comp-feed').addEventListener('change', ev => { const cp = S.comps[S.selected]; cp.feedOverride = ev.target.value; logEv(`Compartiment ${cp.c + 1}: voedersoort ${cp.feedOverride === 'auto' ? 'automatisch op gewicht' : 'vast op ' + FEEDS[cp.feedOverride].name}.`); });
+$('comp-feed-now').addEventListener('click', () => { const cp = S.comps[S.selected]; cp.pens.forEach(p => { if (p.trough < CFG.fillTo * CFG.troughCap - 1) p.pending = true; }); cp.alarmUntil = -1; if (!cp.queued && cp.pens.some(p => p.pending)) { cp.queued = true; S.ctrl.queue.push(cp.c); logEv(`Handmatige voederbeurt gevraagd voor compartiment ${cp.c + 1}.`); } });
+$('copy-csv').addEventListener('click', () => {
+  const lines = ['dag;tijd;compartiment;kot;voedersoort;silo;kg'].concat(S.deliveries.map(d => `${d.day};${clock(d.t).split('·')[1].trim()};${d.comp};${d.pen};${FEEDS[d.feed].name};${d.silo};${d.kg.toFixed(2).replace('.', ',')}`));
+  const txt = lines.join('\n');
+  navigator.clipboard.writeText(txt).then(() => { $('copy-msg').textContent = `${S.deliveries.length} leveringen gekopieerd.`; }).catch(() => { $('copy-msg').textContent = 'Kopiëren niet toegelaten in deze weergave.'; });
+});
+init(); raf = requestAnimationFrame(frame);
+</script>
+</body>
+</html>
