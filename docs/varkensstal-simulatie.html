@@ -87,6 +87,8 @@
         <button data-s="400">400×</button>
       </div>
       <button class="btn" id="reset">Opnieuw beginnen</button>
+      <label class="muted">Varkens per kot <input type="number" id="set-pigs" min="1" max="30" value="10" style="width:60px"> <span class="muted">(bij opnieuw beginnen)</span></label>
+      <label class="muted">Eetlust <input type="number" id="set-app" min="50" max="150" step="5" value="100" style="width:64px"> %</label>
       <div class="status">
         <span class="pill idle" id="ctrl-state">Ketting stil</span>
         <span id="ctrl-detail" class="muted">wacht op een vraag van een voederbak</span>
@@ -150,7 +152,7 @@
         <thead><tr><th>Comp.</th><th>Voedersoort</th><th class="num">Varkens</th><th class="num">Gem. gewicht</th><th class="num">Geleverd vandaag</th><th class="num">Gegeten vandaag</th><th class="num">Per varken</th><th class="num">Beurten</th><th>Bakken</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="hint">"Per varken" is de opname van vandaag in kg per varken. "Bakken" toont hoeveel van de zes voederbakken nu voeder bevatten.</p>
+      <p class="hint">"Per varken" is de opname van vandaag in kg per varken. "Bakken" toont hoeveel van de zes voederbakken nu voeder bevatten. Eetlust volgens gewicht (bij 100 %): 20 kg → 1,1 kg/dag, 40 kg → 1,9, 60 kg → 2,5, 80 kg → 3,0, 100 kg → 3,3, 120 kg → 3,5 kg/dag.</p>
     </div>
 
     <div class="card wide">
@@ -187,7 +189,8 @@ const FEEDS = {
 };
 const FEED_ORDER = ['biggen', 'start', 'groei', 'afmest'];
 const CFG = {
-  pigsPerPen: 12,
+  pigsPerPen: 10,
+  appetiteFactor: 1.0,    // 1,0 = tabel hieronder; instelbaar in de pagina
   troughCap: 30,          // kg per voederbak
   requestBelow: 0.25,     // bak vraagt voeder onder 25 %
   groupBelow: 0.50,       // bakken onder 50 % rijden mee in dezelfde beurt
@@ -203,15 +206,16 @@ const CFG = {
   retryAfterMin: 60,      // minuten voor een nieuwe poging na een alarm
 };
 // eetlust in kg per varken per dag, in functie van het gewicht
-const APPETITE = [[15, 0.8], [20, 1.0], [40, 1.7], [60, 2.3], [80, 2.7], [110, 3.1], [130, 3.2]];
-function appetite(w) {
+const APPETITE = [[15, 0.9], [20, 1.1], [30, 1.5], [40, 1.9], [60, 2.5], [80, 3.0], [100, 3.3], [120, 3.5]];
+function appetite(w) { return CFG.appetiteFactor * appetiteBase(w); }
+function appetiteBase(w) {
   if (w <= APPETITE[0][0]) return APPETITE[0][1];
   for (let i = 1; i < APPETITE.length; i++) {
     if (w <= APPETITE[i][0]) { const [w0, a0] = APPETITE[i - 1], [w1, a1] = APPETITE[i]; return a0 + (a1 - a0) * (w - w0) / (w1 - w0); }
   }
   return APPETITE[APPETITE.length - 1][1];
 }
-function dayFactor(h) { if (h < 6 || h >= 22) return 0.45; if ((h >= 6 && h < 10) || (h >= 16 && h < 20)) return 1.35; return 1.0; }
+function dayFactor(h) { if (h < 6 || h >= 22) return 0.5; if ((h >= 6 && h < 10) || (h >= 16 && h < 20)) return 1.5; return 1.0; }   // gemiddeld 1,0 over de dag
 function feedForWeight(w) { for (const id of FEED_ORDER) if (w < FEEDS[id].maxW) return id; return 'afmest'; }
 
 // ------------------------------------------------------------------ geometrie (bovenaanzicht)
@@ -695,7 +699,8 @@ function init() {
   renderCtrl(); renderComp(); renderSilos(); renderCompTable(); renderLog(); renderChartPens(); renderChartDays(); renderPlan();
 }
 document.querySelectorAll('#speed button').forEach(b => b.addEventListener('click', () => { speed = +b.dataset.s; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); }));
-$('reset').addEventListener('click', () => { cancelAnimationFrame(raf); init(); lastTs = 0; raf = requestAnimationFrame(frame); });
+$('reset').addEventListener('click', () => { CFG.pigsPerPen = Math.max(1, Math.min(30, +$('set-pigs').value || 10)); cancelAnimationFrame(raf); init(); lastTs = 0; raf = requestAnimationFrame(frame); });
+$('set-app').addEventListener('change', () => { CFG.appetiteFactor = Math.max(0.5, Math.min(1.5, (+$('set-app').value || 100) / 100)); logEv(`Eetlust ingesteld op ${Math.round(CFG.appetiteFactor * 100)} % van de tabel.`); });
 $('comp-feed').addEventListener('change', ev => { const cp = S.comps[S.selected]; cp.feedOverride = ev.target.value; logEv(`Compartiment ${cp.c + 1}: voedersoort ${cp.feedOverride === 'auto' ? 'automatisch op gewicht' : 'vast op ' + FEEDS[cp.feedOverride].name}.`); });
 $('comp-feed-now').addEventListener('click', () => { const cp = S.comps[S.selected]; cp.pens.forEach(p => { if (p.trough < CFG.fillTo * CFG.troughCap - 1) p.pending = true; }); cp.alarmUntil = -1; if (!cp.queued && cp.pens.some(p => p.pending)) { cp.queued = true; S.ctrl.queue.push(cp.c); logEv(`Handmatige voederbeurt gevraagd voor compartiment ${cp.c + 1}.`); } });
 $('copy-csv').addEventListener('click', () => {
